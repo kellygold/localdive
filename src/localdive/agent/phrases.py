@@ -102,6 +102,7 @@ ENGLISH = {
     "enter": "enter|input|insert|put",
     "into": "into|in to|inside",
     "in": "in|on|to|at",
+    "in_browser": r"(?:in|with|using) (?:(?:my|the|a|your) )?(?:(?:web|default) ?)?browser",
     "field": (
         "field|box|bar|editor|area|input|form|window|document|cell|app|textbox|chat|prompt|note"
         "|notepad|textedit|terminal|console|search|line|dialog"
@@ -298,6 +299,7 @@ GERMAN = {
     "enter": r"gib|geben sie|trag(?:e|en sie)?",
     "into": "in|ins|im",
     "in": "in|ins|im|auf|an",
+    "in_browser": r"im browser|in (?:mein|dein|d|ein)em browser",
     "field": (
         r"\w*feld|\w*box|\w*leiste|\w*zeile|bereich|\w*editor|dokument|fenster|chat|terminal"
         "|formular|suche|notizblock"
@@ -455,6 +457,7 @@ SPANISH = {
     "enter": r"introduc(?:e|ir)|ingresa(?:r)?|inserta(?:r)?|pon",
     "into": "en|dentro de",
     "in": "en|dentro de",
+    "in_browser": r"en (?:(?:mi|tu|el|un) )?navegador",
     "field": (
         "campo|cuadro|barra|caja|editor|area|formulario|documento|ventana|chat|terminal|buscador"
         "|celda|bloc de notas"
@@ -615,6 +618,7 @@ FRENCH = {
     "enter": r"entr(?:e|er|ez)|inser(?:e|er|ez)",
     "into": "dans|en",
     "in": "dans|sur",
+    "in_browser": r"dans (?:(?:mon|ton|le|un) )?navigateur",
     "field": (
         "champ|zone|barre|case|editeur|formulaire|document|fenetre|chat|terminal|recherche"
         "|cellule|bloc-notes"
@@ -777,6 +781,7 @@ ITALIAN = {
     "enter": r"inseri(?:sci|re)|immetti|immettere",
     "into": "in|nel|nella|nello|nell'|dentro",
     "in": "in|nel|nella|nello|nell'|sul|sulla",
+    "in_browser": r"nel (?:(?:mio|tuo) )?browser|in un browser",
     "field": (
         "campo|casella|barra|editor|area|modulo|documento|finestra|chat|terminale|ricerca|cella"
         "|blocco note"
@@ -935,6 +940,7 @@ PORTUGUESE = {
     "enter": r"insir(?:a|e)|inserir|introduz(?:a|ir)",
     "into": "em|no|na|dentro d[eoa]",
     "in": "em|no|na",
+    "in_browser": r"no (?:(?:meu|seu) )?navegador|em um navegador",
     "field": (
         "campo|caixa|barra|editor|area|formulario|documento|janela|chat|terminal|pesquisa|busca"
         "|celula|bloco de notas"
