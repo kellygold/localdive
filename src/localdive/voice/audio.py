@@ -22,6 +22,9 @@ BLOCK = 512
 _IDLE_SECONDS = 30.0
 """The output stays open for the next reply, because the echo filter learns its delay. An output
 that never closes would keep laptops awake and headsets busy."""
+_BLOCK_SECONDS = 0.02
+"""Length of an output block. Core Audio asks for less than a millisecond at a time otherwise, and
+the reply crackles as soon as another thread is busy."""
 _DEAD_SECONDS = 3.0
 _POLL = 0.2
 
@@ -319,6 +322,7 @@ class AudioPlayer:
                     samplerate=sample_rate,
                     channels=1,
                     dtype="float32",
+                    blocksize=round(sample_rate * _BLOCK_SECONDS),
                     device=resolved,
                     callback=self._fill,
                 )

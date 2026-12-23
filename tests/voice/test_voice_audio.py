@@ -416,3 +416,11 @@ def test_resolve_device_does_not_guess_between_different_devices(pa: FakePortAud
     assert audio.resolve_device(7, kind="input") == 7
     assert audio.resolve_device(None, kind="input") is None
     assert audio.resolve_device("   ", kind="input") is None
+
+
+def test_output_blocks_are_long_enough_for_a_busy_computer(pa: FakePortAudio) -> None:
+    player = AudioPlayer()
+    player.begin()
+    player.enqueue(np.ones(10, dtype=np.float32), 24_000)
+    assert pa.outputs[0].kwargs["blocksize"] == 480
+    player.close()
