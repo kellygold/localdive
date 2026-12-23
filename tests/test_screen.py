@@ -66,6 +66,34 @@ def test_macos_cursor_position_does_not_use_pynput(monkeypatch: pytest.MonkeyPat
     assert screen._cursor_position() == (123, 568)
 
 
+def test_rotated_mac_monitor_gets_the_size_macos_reports(monkeypatch: pytest.MonkeyPatch) -> None:
+    def bounds(x: int, y: int, width: int, height: int) -> SimpleNamespace:
+        return SimpleNamespace(
+            origin=SimpleNamespace(x=x, y=y), size=SimpleNamespace(width=width, height=height)
+        )
+
+    displays = {7: bounds(0, 0, 1440, 2560), 8: bounds(-1440, 0, 1440, 2560)}
+    quartz = ModuleType("Quartz")
+    quartz.CGGetActiveDisplayList = lambda *_: (0, tuple(displays), len(displays))
+    quartz.CGDisplayBounds = displays.__getitem__
+    backend = SimpleNamespace(
+        monitors=[
+            {"left": -1440, "top": 0, "width": 2880, "height": 2560},
+            {"left": 0, "top": 0, "width": 1440, "height": 2560},
+            {"left": -1440, "top": 0, "width": 2560, "height": 1440},
+        ]
+    )
+    monkeypatch.setattr(screen.sys, "platform", "darwin")
+    monkeypatch.setitem(sys.modules, "Quartz", quartz)
+    monkeypatch.setattr(screen.mss, "MSS", lambda: backend, raising=False)
+
+    assert screen._open_mss().monitors == [
+        {"left": -1440, "top": 0, "width": 2880, "height": 2560},
+        {"left": 0, "top": 0, "width": 1440, "height": 2560},
+        {"left": -1440, "top": 0, "width": 1440, "height": 2560},
+    ]
+
+
 def test_capture_monitor_under_cursor_with_retina_scale() -> None:
     backend = FakeMSS()
     shot = MSSScreen(backend=backend, cursor=lambda: (2000, 100)).capture()

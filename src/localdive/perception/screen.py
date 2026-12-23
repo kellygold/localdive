@@ -216,7 +216,30 @@ def png_base64(image: Image.Image) -> str:
 
 def _open_mss() -> Any:
     factory = getattr(mss, "MSS", None) or mss.mss
-    return factory()
+    backend = factory()
+    if sys.platform == "darwin":
+        _fix_rotated(backend.monitors)
+    return backend
+
+
+def _fix_rotated(monitors: list[dict[str, int]]) -> None:
+    """Give rotated monitors the size macOS reports.
+
+    mss swaps the width and height of a monitor turned by 90 degrees, so part of it is never
+    captured. See https://github.com/BoboTiG/python-mss/pull/623.
+    """
+    import Quartz
+
+    _, displays, _ = Quartz.CGGetActiveDisplayList(32, None, None)
+    bounds = [Quartz.CGDisplayBounds(display) for display in displays or ()]
+    sizes = {
+        (round(box.origin.x), round(box.origin.y)): (round(box.size.width), round(box.size.height))
+        for box in bounds
+    }
+    for area in monitors[1:]:
+        size = sizes.get((area["left"], area["top"]))
+        if size is not None:
+            area["width"], area["height"] = size
 
 
 class MSSScreen:
