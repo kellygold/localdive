@@ -7,6 +7,7 @@ the audio hardware. Every failure is an AudioError that says what went wrong.
 
 from __future__ import annotations
 
+import sys
 import threading
 import time
 from collections import deque
@@ -22,9 +23,9 @@ BLOCK = 512
 _IDLE_SECONDS = 30.0
 """The output stays open for the next reply, because the echo filter learns its delay. An output
 that never closes would keep laptops awake and headsets busy."""
-_BLOCK_SECONDS = 0.02
-"""Length of an output block. Core Audio asks for less than a millisecond at a time otherwise, and
-the reply crackles as soon as another thread is busy."""
+_MAC_BLOCK_SECONDS = 0.02
+"""Core Audio can ask for less than a millisecond at a time, and then the reply crackles as soon as
+another thread is busy. Other systems choose the length of a block themselves."""
 _DEAD_SECONDS = 3.0
 _POLL = 0.2
 
@@ -318,11 +319,13 @@ class AudioPlayer:
             self._rate, self._idle, self._beat = sample_rate, 0, time.monotonic()
             try:
                 resolved = resolve_device(self.device, kind="output")
+                mac = sys.platform == "darwin"
+                blocksize = round(sample_rate * _MAC_BLOCK_SECONDS) if mac else 0
                 self._stream = _portaudio().OutputStream(
                     samplerate=sample_rate,
                     channels=1,
                     dtype="float32",
-                    blocksize=round(sample_rate * _BLOCK_SECONDS),
+                    blocksize=blocksize,
                     device=resolved,
                     callback=self._fill,
                 )
