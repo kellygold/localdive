@@ -171,7 +171,8 @@ class PointerLayer(QWidget):
         self._appear()
 
     def show_box(self, box: tuple[int, int, int, int], label: str = "") -> None:
-        self._box = self.to_local_rect(box)
+        x, y, width, height = box
+        self._box = self.to_local_rect((x, y, x + width, y + height))
         if label:
             self._label = label
         self._update_mask()
@@ -647,7 +648,8 @@ class PointerOverlay:
         return layer
 
     def show_box(self, box: tuple[int, int, int, int], label: str = "") -> PointerLayer | None:
-        layer = self.layer_for((box[0] + box[2]) // 2, (box[1] + box[3]) // 2)
+        x, y, width, height = box
+        layer = self.layer_for(x + width // 2, y + height // 2)
         if layer is not None:
             layer.show_box(box, label)
         return layer

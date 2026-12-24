@@ -94,6 +94,14 @@ def test_pointer_clears_the_previous_screen(overlay: PointerOverlay) -> None:
     assert right.isVisible()
 
 
+def test_box_is_a_position_and_a_size(overlay: PointerOverlay) -> None:
+    """Point.box is x, y, width, height. Read as two corners, this one lands on the left screen."""
+    layer = overlay.show_box((500, 100, 40, 20), "Send")
+
+    assert layer is overlay.layers[1]
+    assert layer._box == QRect(QPoint(50, 50), QPoint(70, 60))
+
+
 def test_pointer_hide_clears_every_layer(overlay: PointerOverlay) -> None:
     overlay.show_point(800, 120, "Send")
     overlay.hide()
@@ -440,7 +448,7 @@ def test_shaped_layer_masks_box_border_and_ghost_polygon(qapp, backdrop, screens
     theme.set_reduced_motion(True)
     try:
         layer = PointerLayer(screens[0], parent=backdrop, shaped=True)
-        layer.show_box((200, 60, 320, 140))
+        layer.show_box((200, 60, 120, 80))
         layer.glide_to(80, 60, 0)
 
         mask = layer.mask()
