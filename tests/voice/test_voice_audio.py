@@ -416,3 +416,15 @@ def test_resolve_device_does_not_guess_between_different_devices(pa: FakePortAud
     assert audio.resolve_device(7, kind="input") == 7
     assert audio.resolve_device(None, kind="input") is None
     assert audio.resolve_device("   ", kind="input") is None
+
+
+@pytest.mark.parametrize(("platform", "blocksize"), [("darwin", 480), ("win32", 0), ("linux", 0)])
+def test_only_macos_gets_a_fixed_output_block(
+    pa: FakePortAudio, monkeypatch: pytest.MonkeyPatch, platform: str, blocksize: int
+) -> None:
+    monkeypatch.setattr(audio.sys, "platform", platform)
+    player = AudioPlayer()
+    player.begin()
+    player.enqueue(np.ones(10, dtype=np.float32), 24_000)
+    assert pa.outputs[0].kwargs["blocksize"] == blocksize
+    player.close()
