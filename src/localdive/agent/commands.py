@@ -214,6 +214,7 @@ class _Language:
             else r"(?:^|[\s'])(?:@by_it|@over_there)$"
         )
         self.over_there = self.compile(r"\s@over_there$")
+        self.in_browser = self.compile(r"\s+@in_browser$")
         self.at = self.compile("@at (?=.)")
         self.and_ = self.compile(r"\s@and\s")
         self.filler = self.compile(r"(?<=\w)(?: @filler)+(?= )")
@@ -679,7 +680,10 @@ def _drag(lang: _Language, part: Part) -> Made:
 
 def _open(lang: _Language, part: Part) -> Made:
     raw = part["target"].strip() + part["end"].strip(" .!…")
-    candidate = _without_case(raw, "dative") if lang.code == "tr" else raw
+    # An address opens in the browser anyway.
+    browser = lang.in_browser.search(fold(raw))
+    site = raw[: browser.start()] if browser else raw
+    candidate = _without_case(site, "dative") if lang.code == "tr" else site
     address = (
         None if (lang.code == "ja" and _JA_SCRIPT.search(candidate)) else _URL.fullmatch(candidate)
     )
