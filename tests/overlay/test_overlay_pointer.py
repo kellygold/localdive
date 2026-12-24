@@ -52,9 +52,36 @@ def test_global_physical_points_route_across_two_hidpi_screens(overlay: PointerO
     assert layer is overlay.layers[1]
     assert layer.screen_name == "right"
     assert layer.device_pixel_ratio == 2.0
-    assert layer.physical_geometry == QRect(400, 0, 800, 480)
+    assert layer.global_geometry == QRect(400, 0, 800, 480)
     assert layer._ring == QPoint(200, 60)
     assert layer.geometry() == QRect(400, 0, 400, 240)
+
+
+def test_macos_points_are_not_divided_by_the_retina_ratio(qapp, backdrop, monkeypatch) -> None:
+    monkeypatch.setattr(QGuiApplication, "platformName", staticmethod(lambda: "cocoa"))
+    layer = PointerLayer(FakeScreen("retina", QRect(0, 0, 400, 240), 2.0), parent=backdrop)
+
+    assert layer.device_pixel_ratio == 2.0
+    assert layer.global_geometry == QRect(0, 0, 400, 240)
+    assert layer.to_local(100, 100) == QPoint(100, 100)
+    assert layer.to_local_rect((100, 100, 140, 120)) == QRect(QPoint(100, 100), QPoint(140, 120))
+
+
+def test_macos_points_reach_the_retina_screen_they_are_on(qapp, backdrop, monkeypatch) -> None:
+    """Bounds in physical pixels would let the first screen take points of the one beside it."""
+    monkeypatch.setattr(QGuiApplication, "platformName", staticmethod(lambda: "cocoa"))
+    screens = [
+        FakeScreen("middle", QRect(0, 0, 400, 240), 2.0),
+        FakeScreen("left", QRect(-400, 0, 400, 240), 2.0),
+        FakeScreen("right", QRect(400, 0, 400, 240), 2.0),
+    ]
+    overlay = PointerOverlay(screens=screens, parent=backdrop)
+
+    for x, name in [(200, "middle"), (-200, "left"), (600, "right")]:
+        layer = overlay.layer_for(x, 120)
+        assert layer is not None
+        assert layer.screen_name == name
+        assert layer.to_local(x, 120) == QPoint(200, 120)
 
 
 def test_pointer_clears_the_previous_screen(overlay: PointerOverlay) -> None:

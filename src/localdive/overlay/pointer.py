@@ -78,13 +78,15 @@ class PointerLayer(QWidget):
             self._dpr = max(1.0, float(screen.devicePixelRatio()))
         except (AttributeError, TypeError):
             self._dpr = 1.0
-        self._physical_geometry = QRect(
+        # macOS places points in the unit Qt uses. Windows and X11 use physical pixels.
+        self._scale = 1.0 if QGuiApplication.platformName() == "cocoa" else self._dpr
+        self._global_geometry = QRect(
             geometry.x(),
             geometry.y(),
-            round(geometry.width() * self._dpr),
-            round(geometry.height() * self._dpr),
+            round(geometry.width() * self._scale),
+            round(geometry.height() * self._scale),
         )
-        self._origin = self._physical_geometry.topLeft()
+        self._origin = self._global_geometry.topLeft()
         self._screen_name = screen.name()
         if parent is None:
             flags = (
@@ -142,13 +144,14 @@ class PointerLayer(QWidget):
         return self._dpr
 
     @property
-    def physical_geometry(self) -> QRect:
-        return QRect(self._physical_geometry)
+    def global_geometry(self) -> QRect:
+        """The screen in the unit of the points passed in."""
+        return QRect(self._global_geometry)
 
     def to_local(self, x: int, y: int) -> QPoint:
         return QPoint(
-            round((int(x) - self._origin.x()) / self._dpr),
-            round((int(y) - self._origin.y()) / self._dpr),
+            round((int(x) - self._origin.x()) / self._scale),
+            round((int(y) - self._origin.y()) / self._scale),
         )
 
     def to_local_rect(self, box: tuple[int, int, int, int]) -> QRect:
@@ -156,7 +159,7 @@ class PointerLayer(QWidget):
         return QRect(self.to_local(x1, y1), self.to_local(x2, y2)).normalized()
 
     def contains(self, x: int, y: int) -> bool:
-        return self._physical_geometry.contains(x, y)
+        return self._global_geometry.contains(x, y)
 
     # ---------------------------------------------------------------- drawing commands
 
